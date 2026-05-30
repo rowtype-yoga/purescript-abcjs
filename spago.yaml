@@ -2,11 +2,12 @@ package:
   name: abcjs
   dependencies:
     - aff
-    - aff-promise
     - arrays
     - datetime
     - effect
     - functions
+    - js-promise
+    - js-promise-aff
     - newtype
     - nullable
     - prelude

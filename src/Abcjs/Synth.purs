@@ -19,10 +19,11 @@ import Prelude
 
 import Abcjs.Internal (withDefaults)
 import Abcjs.Types (BeatNumber, Display(..), Percent, Selector, TimingEvent, TotalBeats, TuneObject, UserAction)
-import Control.Promise (Promise, toAffE)
 import Data.Time.Duration (Seconds)
 import Effect (Effect)
 import Effect.Aff (Aff)
+import Promise (Promise)
+import Promise.Aff (toAffE)
 import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, EffectFn6, mkEffectFn1, mkEffectFn3, runEffectFn1, runEffectFn2, runEffectFn3, runEffectFn6)
 import Prim.Row (class Union)
 

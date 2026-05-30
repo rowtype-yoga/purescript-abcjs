@@ -11,3 +11,5 @@ export const eventTop = (ev) => ev.top;
 export const eventWidth = (ev) => ev.width;
 
 export const eventHeight = (ev) => ev.height;
+
+export const eventMidiPitches = (ev) => ev.midiPitches;

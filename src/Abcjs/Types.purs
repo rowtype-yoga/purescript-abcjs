@@ -8,7 +8,12 @@ module Abcjs.Types
   , BeatNumber(..)
   , TotalBeats(..)
   , Fraction(..)
+  , Measures(..)
   , LineCount(..)
+  , MidiNote(..)
+  , Velocity(..)
+  , Instrument(..)
+  , CharOffset(..)
   , MeasureStart(..)
   , Display(..)
   , AddClasses(..)
@@ -24,6 +29,8 @@ module Abcjs.Types
   , eventTop
   , eventWidth
   , eventHeight
+  , MidiPitch
+  , eventMidiPitches
   ) where
 
 import Prelude
@@ -102,12 +109,52 @@ derive newtype instance Eq Fraction
 derive newtype instance Ord Fraction
 derive newtype instance Show Fraction
 
+-- | A musical length in whole-note units (abcjs's internal duration measure).
+newtype Measures = Measures Number
+
+derive instance Newtype Measures _
+derive newtype instance Eq Measures
+derive newtype instance Ord Measures
+derive newtype instance Show Measures
+
 newtype LineCount = LineCount Int
 
 derive instance Newtype LineCount _
 derive newtype instance Eq LineCount
 derive newtype instance Ord LineCount
 derive newtype instance Show LineCount
+
+-- | A MIDI note number (middle C = 60).
+newtype MidiNote = MidiNote Int
+
+derive instance Newtype MidiNote _
+derive newtype instance Eq MidiNote
+derive newtype instance Ord MidiNote
+derive newtype instance Show MidiNote
+
+-- | A MIDI velocity, 0–127.
+newtype Velocity = Velocity Int
+
+derive instance Newtype Velocity _
+derive newtype instance Eq Velocity
+derive newtype instance Ord Velocity
+derive newtype instance Show Velocity
+
+-- | A General MIDI instrument (program) number.
+newtype Instrument = Instrument Int
+
+derive instance Newtype Instrument _
+derive newtype instance Eq Instrument
+derive newtype instance Ord Instrument
+derive newtype instance Show Instrument
+
+-- | A character offset into the ABC source.
+newtype CharOffset = CharOffset Int
+
+derive instance Newtype CharOffset _
+derive newtype instance Eq CharOffset
+derive newtype instance Ord CharOffset
+derive newtype instance Show CharOffset
 
 -- | Whether a timing event begins a new measure.
 newtype MeasureStart = MeasureStart Boolean
@@ -177,3 +224,18 @@ foreign import eventTop :: TimingEvent -> Pixels
 foreign import eventWidth :: TimingEvent -> Pixels
 
 foreign import eventHeight :: TimingEvent -> Pixels
+
+-- | The sounding notes at this event — the hook for scoring "did the player
+-- | play the right note?". Empty for rests and bar events. `start`/`duration`
+-- | are in whole-note units; `startChar`/`endChar` index back into the ABC.
+type MidiPitch =
+  { pitch :: MidiNote
+  , volume :: Velocity
+  , start :: Measures
+  , duration :: Measures
+  , instrument :: Instrument
+  , startChar :: CharOffset
+  , endChar :: CharOffset
+  }
+
+foreign import eventMidiPitches :: TimingEvent -> Array MidiPitch

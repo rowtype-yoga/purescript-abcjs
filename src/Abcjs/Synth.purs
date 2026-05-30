@@ -18,7 +18,7 @@ module Abcjs.Synth
 import Prelude
 
 import Abcjs.Internal (withDefaults)
-import Abcjs.Types (Selector, TimingEvent, TuneObject)
+import Abcjs.Types (BeatNumber, Display(..), Percent, Seconds, Selector, TimingEvent, TotalBeats, TuneObject, UserAction)
 import Control.Promise (Promise, toAffE)
 import Effect (Effect)
 import Effect.Aff (Aff)
@@ -35,26 +35,26 @@ foreign import data SynthController :: Type
 type CursorControl =
   ( onStart :: Effect Unit
   , onEvent :: TimingEvent -> Effect Unit
-  , onBeat :: Number -> Number -> Number -> Effect Unit
+  , onBeat :: BeatNumber -> TotalBeats -> Seconds -> Effect Unit
   , onFinished :: Effect Unit
   )
 
 -- | Which buttons the rendered control panel shows.
 type ControlOptions =
-  ( displayPlay :: Boolean
-  , displayProgress :: Boolean
-  , displayLoop :: Boolean
-  , displayRestart :: Boolean
-  , displayWarp :: Boolean
+  ( displayPlay :: Display
+  , displayProgress :: Display
+  , displayLoop :: Display
+  , displayRestart :: Display
+  , displayWarp :: Display
   )
 
 defaultControlOptions :: { | ControlOptions }
 defaultControlOptions =
-  { displayPlay: true
-  , displayProgress: true
-  , displayLoop: true
-  , displayRestart: true
-  , displayWarp: true
+  { displayPlay: Display true
+  , displayProgress: Display true
+  , displayLoop: Display true
+  , displayRestart: Display true
+  , displayWarp: Display true
   }
 
 -- | Whether this browser can play synthesized audio at all.
@@ -82,7 +82,7 @@ foreign import loadImpl
   :: forall providedCursor
    . EffectFn6
        ((TimingEvent -> Effect Unit) -> EffectFn1 TimingEvent Unit)
-       ((Number -> Number -> Number -> Effect Unit) -> EffectFn3 Number Number Number Unit)
+       ((BeatNumber -> TotalBeats -> Seconds -> Effect Unit) -> EffectFn3 BeatNumber TotalBeats Seconds Unit)
        Selector
        { | providedCursor }
        { | ControlOptions }
@@ -91,10 +91,10 @@ foreign import loadImpl
 
 -- | Prime a tune for playback. The `Boolean` says whether this was triggered
 -- | by a user gesture, which lets the browser unlock the audio context.
-setTune :: TuneObject -> Boolean -> SynthController -> Aff Unit
+setTune :: TuneObject -> UserAction -> SynthController -> Aff Unit
 setTune tune userAction controller = toAffE (runEffectFn3 setTuneImpl tune userAction controller)
 
-foreign import setTuneImpl :: EffectFn3 TuneObject Boolean SynthController (Promise Unit)
+foreign import setTuneImpl :: EffectFn3 TuneObject UserAction SynthController (Promise Unit)
 
 -- | Toggle play/pause.
 play :: SynthController -> Effect Unit
@@ -113,16 +113,16 @@ restart = runEffectFn1 restartImpl
 foreign import restartImpl :: EffectFn1 SynthController Unit
 
 -- | Jump to a position given in seconds.
-seekSeconds :: Number -> SynthController -> Effect Unit
+seekSeconds :: Seconds -> SynthController -> Effect Unit
 seekSeconds = runEffectFn2 seekSecondsImpl
 
-foreign import seekSecondsImpl :: EffectFn2 Number SynthController Unit
+foreign import seekSecondsImpl :: EffectFn2 Seconds SynthController Unit
 
 -- | Set tempo as a percentage of the written tempo (100.0 = as written).
-setWarp :: Number -> SynthController -> Effect Unit
+setWarp :: Percent -> SynthController -> Effect Unit
 setWarp = runEffectFn2 setWarpImpl
 
-foreign import setWarpImpl :: EffectFn2 Number SynthController Unit
+foreign import setWarpImpl :: EffectFn2 Percent SynthController Unit
 
 toggleLoop :: SynthController -> Effect Unit
 toggleLoop = runEffectFn1 toggleLoopImpl

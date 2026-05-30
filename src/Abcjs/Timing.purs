@@ -11,7 +11,7 @@ module Abcjs.Timing
 
 import Prelude
 
-import Abcjs.Types (TimingEvent, TuneObject)
+import Abcjs.Types (BeatNumber, Fraction, Qpm, Seconds, TimingEvent, TotalBeats, TuneObject)
 import Data.Nullable (Nullable)
 import Effect (Effect)
 import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, EffectFn4, mkEffectFn1, mkEffectFn3, runEffectFn1, runEffectFn2, runEffectFn4)
@@ -27,9 +27,9 @@ foreign import data TimingCallbacks :: Type
 -- | the tune, hence `Nullable`. `beatCallback` receives
 -- | (beatNumber, totalBeats, totalTime).
 type TimingOptions =
-  ( qpm :: Number
+  ( qpm :: Qpm
   , eventCallback :: Nullable TimingEvent -> Effect Unit
-  , beatCallback :: Number -> Number -> Number -> Effect Unit
+  , beatCallback :: BeatNumber -> TotalBeats -> Seconds -> Effect Unit
   )
 
 newTimingCallbacks
@@ -45,7 +45,7 @@ foreign import newTimingCallbacksImpl
   :: forall provided
    . EffectFn4
        ((Nullable TimingEvent -> Effect Unit) -> EffectFn1 (Nullable TimingEvent) Unit)
-       ((Number -> Number -> Number -> Effect Unit) -> EffectFn3 Number Number Number Unit)
+       ((BeatNumber -> TotalBeats -> Seconds -> Effect Unit) -> EffectFn3 BeatNumber TotalBeats Seconds Unit)
        TuneObject
        { | provided }
        TimingCallbacks
@@ -71,7 +71,7 @@ reset = runEffectFn1 resetImpl
 foreign import resetImpl :: EffectFn1 TimingCallbacks Unit
 
 -- | Jump the cursor to a fraction of the tune (0.0 to 1.0).
-setProgress :: Number -> TimingCallbacks -> Effect Unit
+setProgress :: Fraction -> TimingCallbacks -> Effect Unit
 setProgress = runEffectFn2 setProgressImpl
 
-foreign import setProgressImpl :: EffectFn2 Number TimingCallbacks Unit
+foreign import setProgressImpl :: EffectFn2 Fraction TimingCallbacks Unit

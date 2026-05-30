@@ -16,7 +16,7 @@ import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Ref as Ref
 import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, runEffectFn1, runEffectFn2, runEffectFn3)
-import Pitchy (Clarity(..), Hz(..), Pitch, SampleRate(..))
+import Pitchy (Clarity(..), Decibels(..), Hz(..), Pitch, SampleRate(..))
 import Pitchy as Pitchy
 import Promise (Promise)
 import Promise.Aff (toAffE)
@@ -46,6 +46,7 @@ listen stream onPitch = do
   context <- newAudioContext
   analyser <- runEffectFn3 newAnalyserImpl context stream fftSize
   detector <- Pitchy.forFloat32Array fftSize
+  Pitchy.setMinVolumeDecibels loudnessFloor detector
   samples <- runEffectFn1 newSamplesImpl (Pitchy.inputLength detector)
   running <- Ref.new true
   win <- window
@@ -66,8 +67,13 @@ listen stream onPitch = do
 fftSize :: Int
 fftSize = 2048
 
+-- | Only react to clearly-pitched frames…
 clarityFloor :: Number
-clarityFloor = 0.9
+clarityFloor = 0.95
+
+-- | …that are also loud enough to be a played/sung note, not background noise.
+loudnessFloor :: Decibels
+loudnessFloor = Decibels (-30.0)
 
 foreign import data MediaStream :: Type
 foreign import data AudioContext :: Type

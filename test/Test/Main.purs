@@ -2,9 +2,10 @@ module Test.Main where
 
 import Prelude
 
+import Abcjs.Boomwhacker (boomwhackerColor)
 import Abcjs.Internal (withDefaults)
 import Abcjs.Render (defaultRenderParams, parseOnly)
-import Abcjs.Types (Abc(..), AddClasses(..), LineCount(..), Pixels(..), Scale(..), resize, tuneLineCount)
+import Abcjs.Types (Abc(..), AddClasses(..), Color(..), LineCount(..), MidiNote(..), Pixels(..), Scale(..), resize, tuneLineCount)
 import Data.Array (head, length)
 import Data.Maybe (Maybe(..))
 import Effect (Effect)
@@ -26,6 +27,12 @@ main = runSpecAndExitProcess [ consoleReporter ] do
       case head (parseOnly (Abc "")) of
         Just tune -> tuneLineCount tune `shouldEqual` LineCount 0
         Nothing -> fail "expected a tune object even for empty input"
+  describe "Abcjs.Boomwhacker.boomwhackerColor" do
+    it "maps each pitch class to its colour, octave-independent" do
+      boomwhackerColor (MidiNote 60) `shouldEqual` Color "#e21c48" -- middle C
+      boomwhackerColor (MidiNote 72) `shouldEqual` Color "#e21c48" -- C, an octave up
+      boomwhackerColor (MidiNote 62) `shouldEqual` Color "#f99d1c" -- D
+      boomwhackerColor (MidiNote 71) `shouldEqual` Color "#cf3e96" -- B
   describe "Abcjs.Internal.withDefaults" do
     it "keeps default render params for unspecified fields, newtypes and all" do
       withDefaults defaultRenderParams { scale: Scale 2.0 }

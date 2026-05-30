@@ -1,5 +1,9 @@
 export const requestMicImpl = () =>
-  navigator.mediaDevices.getUserMedia({ audio: true });
+  navigator.mediaDevices.getUserMedia({
+    // autoGainControl would amplify quiet background noise up to note level,
+    // defeating the loudness gate — keep raw levels so the gate is meaningful.
+    audio: { autoGainControl: false, noiseSuppression: true, echoCancellation: false },
+  });
 
 export const newAudioContext = () =>
   new (window.AudioContext || window.webkitAudioContext)();

@@ -49,6 +49,8 @@ listen stream onPitch = do
   Pitchy.setMinVolumeDecibels loudnessFloor detector
   samples <- runEffectFn1 newSamplesImpl (Pitchy.inputLength detector)
   running <- Ref.new true
+  heldNote <- Ref.new (-1)
+  heldFrames <- Ref.new 0
   win <- window
   let
     rate = SampleRate (sampleRate context)
@@ -57,7 +59,15 @@ listen stream onPitch = do
       when alive do
         runEffectFn2 getFloatTimeDomainDataImpl analyser samples
         pitch <- Pitchy.findPitch detector samples rate
-        when (un Clarity pitch.clarity > clarityFloor) (onPitch pitch)
+        if un Clarity pitch.clarity > clarityFloor then do
+          let note = un MidiNote (frequencyToMidi pitch.frequency)
+          previous <- Ref.read heldNote
+          frames <- if note == previous then map (_ + 1) (Ref.read heldFrames) else pure 1
+          Ref.write note heldNote
+          Ref.write frames heldFrames
+          when (frames >= stableFrames) (onPitch pitch)
+        else
+          Ref.write 0 heldFrames
         void (requestAnimationFrame loop win)
   void (requestAnimationFrame loop win)
   pure do
@@ -66,6 +76,11 @@ listen stream onPitch = do
 
 fftSize :: Int
 fftSize = 2048
+
+-- | Require the same note for this many consecutive frames before reacting, so
+-- | brief blips (consonants, clicks, noise) don't count — only held notes do.
+stableFrames :: Int
+stableFrames = 3
 
 -- | Only react to clearly-pitched frames…
 clarityFloor :: Number

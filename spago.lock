@@ -17,6 +17,7 @@
             "newtype",
             "nullable",
             "prelude",
+            "strings",
             "tuples",
             "web-dom",
             "web-uievents"

@@ -4,6 +4,7 @@ import Prelude
 
 import Abcjs.Boomwhacker (boomwhackerColor)
 import Abcjs.Internal (withDefaults)
+import Abcjs.Notation (midiToAbc)
 import Abcjs.Render (defaultRenderParams, parseOnly)
 import Abcjs.Types (Abc(..), AddClasses(..), Color(..), LineCount(..), MidiNote(..), Pixels(..), Scale(..), tuneLineCount)
 import Data.Array (head, length)
@@ -33,6 +34,14 @@ main = runSpecAndExitProcess [ consoleReporter ] do
       boomwhackerColor (MidiNote 72) `shouldEqual` Color "#e21c48" -- C, an octave up
       boomwhackerColor (MidiNote 62) `shouldEqual` Color "#f99d1c" -- D
       boomwhackerColor (MidiNote 71) `shouldEqual` Color "#cf3e96" -- B
+  describe "Abcjs.Notation.midiToAbc" do
+    it "renders pitch class, accidental and octave" do
+      midiToAbc (MidiNote 60) `shouldEqual` "C" -- middle C
+      midiToAbc (MidiNote 61) `shouldEqual` "^C" -- C#4
+      midiToAbc (MidiNote 72) `shouldEqual` "c" -- C5
+      midiToAbc (MidiNote 48) `shouldEqual` "C," -- C3
+      midiToAbc (MidiNote 84) `shouldEqual` "c'" -- C6
+      midiToAbc (MidiNote 70) `shouldEqual` "^A" -- A#4
   describe "Abcjs.Internal.withDefaults" do
     it "keeps default render params for unspecified fields, newtypes and all" do
       withDefaults defaultRenderParams { scale: Scale 2.0 }

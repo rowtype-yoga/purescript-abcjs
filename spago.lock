@@ -8,6 +8,7 @@
             "aff",
             "aff-promise",
             "arrays",
+            "datetime",
             "effect",
             "functions",
             "newtype",

@@ -1,8 +1,6 @@
 module Abcjs.Types
   ( Selector(..)
   , Abc(..)
-  , Milliseconds(..)
-  , Seconds(..)
   , Pixels(..)
   , Scale(..)
   , Percent(..)
@@ -31,6 +29,7 @@ module Abcjs.Types
 import Prelude
 
 import Data.Newtype (class Newtype)
+import Data.Time.Duration (Milliseconds)
 
 -- A leaf newtype per primitive so nothing in the API is a bare Number/Boolean/
 -- String. They erase at runtime, so the FFI still hands abcjs raw values.
@@ -48,20 +47,6 @@ newtype Abc = Abc String
 derive instance Newtype Abc _
 derive newtype instance Eq Abc
 derive newtype instance Show Abc
-
-newtype Milliseconds = Milliseconds Number
-
-derive instance Newtype Milliseconds _
-derive newtype instance Eq Milliseconds
-derive newtype instance Ord Milliseconds
-derive newtype instance Show Milliseconds
-
-newtype Seconds = Seconds Number
-
-derive instance Newtype Seconds _
-derive newtype instance Eq Seconds
-derive newtype instance Ord Seconds
-derive newtype instance Show Seconds
 
 -- | A length on the rendered SVG, in CSS pixels.
 newtype Pixels = Pixels Number

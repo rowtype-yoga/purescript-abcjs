@@ -18,8 +18,9 @@ module Abcjs.Synth
 import Prelude
 
 import Abcjs.Internal (withDefaults)
-import Abcjs.Types (BeatNumber, Display(..), Percent, Seconds, Selector, TimingEvent, TotalBeats, TuneObject, UserAction)
+import Abcjs.Types (BeatNumber, Display(..), Percent, Selector, TimingEvent, TotalBeats, TuneObject, UserAction)
 import Control.Promise (Promise, toAffE)
+import Data.Time.Duration (Seconds)
 import Effect (Effect)
 import Effect.Aff (Aff)
 import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, EffectFn6, mkEffectFn1, mkEffectFn3, runEffectFn1, runEffectFn2, runEffectFn3, runEffectFn6)
@@ -69,7 +70,11 @@ load
   :: forall providedCursor restCursor providedOpts restOpts
    . Union providedCursor restCursor CursorControl
   => Union providedOpts restOpts ControlOptions
-  => Selector -> { | providedCursor } -> { | providedOpts } -> SynthController -> Effect Unit
+  => Selector
+  -> { | providedCursor }
+  -> { | providedOpts }
+  -> SynthController
+  -> Effect Unit
 load selector cursor providedOpts controller =
   runEffectFn6 loadImpl mkEffectFn1 mkEffectFn3 selector cursor options controller
   where

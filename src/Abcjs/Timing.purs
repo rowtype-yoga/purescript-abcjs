@@ -11,8 +11,9 @@ module Abcjs.Timing
 
 import Prelude
 
-import Abcjs.Types (BeatNumber, Fraction, Qpm, Seconds, TimingEvent, TotalBeats, TuneObject)
+import Abcjs.Types (BeatNumber, Fraction, Qpm, TimingEvent, TotalBeats, TuneObject)
 import Data.Nullable (Nullable)
+import Data.Time.Duration (Seconds)
 import Effect (Effect)
 import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, EffectFn4, mkEffectFn1, mkEffectFn3, runEffectFn1, runEffectFn2, runEffectFn4)
 import Prim.Row (class Union)

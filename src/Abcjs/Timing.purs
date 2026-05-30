@@ -14,7 +14,7 @@ import Prelude
 import Abcjs.Types (TimingEvent, TuneObject)
 import Data.Nullable (Nullable)
 import Effect (Effect)
-import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, runEffectFn1, runEffectFn2)
+import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, mkEffectFn1, mkEffectFn3, runEffectFn1, runEffectFn2)
 
 -- | A standalone animation timer over a rendered tune. Drives the cursor and
 -- | game logic off note timing, independent of whether audio is playing.
@@ -25,14 +25,28 @@ foreign import data TimingCallbacks :: Type
 -- | (beatNumber, totalBeats, totalTime). `qpm` overrides the tempo.
 type TimingOptions =
   { qpm :: Number
+  , eventCallback :: Nullable TimingEvent -> Effect Unit
+  , beatCallback :: Number -> Number -> Number -> Effect Unit
+  }
+
+-- | The shape abcjs actually calls: uncurried. Built from `TimingOptions`.
+type TimingOptionsImpl =
+  { qpm :: Number
   , eventCallback :: EffectFn1 (Nullable TimingEvent) Unit
   , beatCallback :: EffectFn3 Number Number Number Unit
   }
 
 newTimingCallbacks :: TuneObject -> TimingOptions -> Effect TimingCallbacks
-newTimingCallbacks = runEffectFn2 newTimingCallbacksImpl
+newTimingCallbacks tune options =
+  runEffectFn2 newTimingCallbacksImpl tune (uncurried options)
+  where
+  uncurried o =
+    { qpm: o.qpm
+    , eventCallback: mkEffectFn1 o.eventCallback
+    , beatCallback: mkEffectFn3 o.beatCallback
+    }
 
-foreign import newTimingCallbacksImpl :: EffectFn2 TuneObject TimingOptions TimingCallbacks
+foreign import newTimingCallbacksImpl :: EffectFn2 TuneObject TimingOptionsImpl TimingCallbacks
 
 start :: TimingCallbacks -> Effect Unit
 start = runEffectFn1 startImpl

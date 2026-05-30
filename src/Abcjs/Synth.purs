@@ -21,7 +21,7 @@ import Abcjs.Types (Selector, TimingEvent, TuneObject)
 import Control.Promise (Promise, toAffE)
 import Effect (Effect)
 import Effect.Aff (Aff)
-import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, EffectFn4, runEffectFn1, runEffectFn2, runEffectFn3, runEffectFn4)
+import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, EffectFn4, mkEffectFn1, mkEffectFn3, runEffectFn1, runEffectFn2, runEffectFn3, runEffectFn4)
 
 -- | The high-level player: a transport plus an optional on-page control panel.
 foreign import data SynthController :: Type
@@ -30,6 +30,15 @@ foreign import data SynthController :: Type
 -- | drives the follow-along cursor and any per-note/per-beat game logic.
 -- | `onBeat` receives (beatNumber, totalBeats, totalTime).
 type CursorControl =
+  { onStart :: Effect Unit
+  , onEvent :: TimingEvent -> Effect Unit
+  , onBeat :: Number -> Number -> Number -> Effect Unit
+  , onFinished :: Effect Unit
+  }
+
+-- | The shape abcjs actually calls: uncurried, so its plain JS invocations
+-- | (`cursorControl.onEvent(ev)`) line up. Built from `CursorControl` in `load`.
+type CursorControlImpl =
   { onStart :: Effect Unit
   , onEvent :: EffectFn1 TimingEvent Unit
   , onBeat :: EffectFn3 Number Number Number Unit
@@ -61,9 +70,17 @@ foreign import newSynthController :: Effect SynthController
 
 -- | Attach the controller to a control-panel element and a cursor control.
 load :: Selector -> CursorControl -> ControlOptions -> SynthController -> Effect Unit
-load = runEffectFn4 loadImpl
+load selector cursor options controller =
+  runEffectFn4 loadImpl selector (uncurried cursor) options controller
+  where
+  uncurried cc =
+    { onStart: cc.onStart
+    , onEvent: mkEffectFn1 cc.onEvent
+    , onBeat: mkEffectFn3 cc.onBeat
+    , onFinished: cc.onFinished
+    }
 
-foreign import loadImpl :: EffectFn4 Selector CursorControl ControlOptions SynthController Unit
+foreign import loadImpl :: EffectFn4 Selector CursorControlImpl ControlOptions SynthController Unit
 
 -- | Prime a tune for playback. The `Boolean` says whether this was triggered
 -- | by a user gesture, which lets the browser unlock the audio context.

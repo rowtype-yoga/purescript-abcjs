@@ -6,7 +6,7 @@ import Abcjs.Boomwhacker (boomwhackerColor)
 import Abcjs.Highlight (fadeFill)
 import Abcjs.Render (renderAbc)
 import Abcjs.Synth (PlayNote, playEvent)
-import Abcjs.Types (Abc(..), Color(..), Instrument(..), Measures(..), MidiNote(..), Pixels(..), Selector(..), Velocity(..))
+import Abcjs.Types (Abc(..), Color(..), Instrument(..), Measures(..), MidiNote(..), Pixels(..), Scale(..), Selector(..), Velocity(..))
 import Data.Array (find, (!!))
 import Data.Foldable (for_)
 import Data.Maybe (Maybe, fromMaybe)
@@ -46,7 +46,7 @@ mkGame =
     lockRef <- useRef false
     stopRef <- useRef (pure unit :: Effect Unit)
     useEffect target do
-      _ <- renderAbc (Selector staffId) (Abc (toAbc target)) { staffwidth: Pixels 180.0 }
+      _ <- renderAbc (Selector staffId) (Abc (toAbc target)) { staffwidth: Pixels 180.0, scale: Scale 2.2 }
       writeRef targetRef target
       writeRef lockRef false
       pure (pure unit)

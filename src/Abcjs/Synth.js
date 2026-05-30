@@ -28,6 +28,13 @@ export const restartImpl = (controller) => controller.restart();
 export const seekSecondsImpl = (seconds, controller) =>
   controller.seek(seconds, "seconds");
 
+export const seekBeatsImpl = (beats, controller) => controller.seek(beats, "beats");
+
+export const seekFractionImpl = (fraction, controller) =>
+  controller.seek(fraction, "percent");
+
+export const downloadImpl = (fileName, controller) => controller.download(fileName);
+
 export const setWarpImpl = (percent, controller) => controller.setWarp(percent);
 
 export const toggleLoopImpl = (controller) => controller.toggleLoop();

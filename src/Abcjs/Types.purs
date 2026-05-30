@@ -16,6 +16,7 @@ module Abcjs.Types
   , CharOffset(..)
   , TuneNumber(..)
   , Classes(..)
+  , FileName(..)
   , MeasureStart(..)
   , Display(..)
   , AddClasses(..)
@@ -177,6 +178,13 @@ newtype Classes = Classes String
 derive instance Newtype Classes _
 derive newtype instance Eq Classes
 derive newtype instance Show Classes
+
+-- | A download file name, e.g. for rendered-audio export.
+newtype FileName = FileName String
+
+derive instance Newtype FileName _
+derive newtype instance Eq FileName
+derive newtype instance Show FileName
 
 -- | Whether a timing event begins a new measure.
 newtype MeasureStart = MeasureStart Boolean

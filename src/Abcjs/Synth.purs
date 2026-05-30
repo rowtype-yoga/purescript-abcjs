@@ -13,14 +13,17 @@ module Abcjs.Synth
   , pause
   , restart
   , seekSeconds
+  , seekBeats
+  , seekFraction
   , setWarp
   , toggleLoop
+  , download
   ) where
 
 import Prelude
 
 import Abcjs.Internal (withDefaults)
-import Abcjs.Types (BeatNumber, Display(..), Instrument, Measures, MidiNote, Percent, Selector, TimingEvent, TotalBeats, TuneObject, UserAction, Velocity)
+import Abcjs.Types (BeatNumber, Display(..), FileName, Fraction, Instrument, Measures, MidiNote, Percent, Selector, TimingEvent, TotalBeats, TuneObject, UserAction, Velocity)
 import Data.Time.Duration (Milliseconds, Seconds)
 import Effect (Effect)
 import Effect.Aff (Aff)
@@ -144,6 +147,18 @@ seekSeconds = runEffectFn2 seekSecondsImpl
 
 foreign import seekSecondsImpl :: EffectFn2 Seconds SynthController Unit
 
+-- | Jump to a position given as a beat number.
+seekBeats :: BeatNumber -> SynthController -> Effect Unit
+seekBeats = runEffectFn2 seekBeatsImpl
+
+foreign import seekBeatsImpl :: EffectFn2 BeatNumber SynthController Unit
+
+-- | Jump to a fraction of the tune (0.0 to 1.0).
+seekFraction :: Fraction -> SynthController -> Effect Unit
+seekFraction = runEffectFn2 seekFractionImpl
+
+foreign import seekFractionImpl :: EffectFn2 Fraction SynthController Unit
+
 -- | Set tempo as a percentage of the written tempo (100.0 = as written).
 setWarp :: Percent -> SynthController -> Effect Unit
 setWarp = runEffectFn2 setWarpImpl
@@ -154,3 +169,9 @@ toggleLoop :: SynthController -> Effect Unit
 toggleLoop = runEffectFn1 toggleLoopImpl
 
 foreign import toggleLoopImpl :: EffectFn1 SynthController Unit
+
+-- | Download the rendered tune as a WAV file under the given name.
+download :: FileName -> SynthController -> Effect Unit
+download = runEffectFn2 downloadImpl
+
+foreign import downloadImpl :: EffectFn2 FileName SynthController Unit

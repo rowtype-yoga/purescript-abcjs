@@ -1,0 +1,13 @@
+export const tuneLineCount = (tune) => tune.lines.length;
+
+export const eventMilliseconds = (ev) => ev.milliseconds;
+
+export const eventMeasureStart = (ev) => ev.measureStart;
+
+export const eventLeft = (ev) => ev.left;
+
+export const eventTop = (ev) => ev.top;
+
+export const eventWidth = (ev) => ev.width;
+
+export const eventHeight = (ev) => ev.height;

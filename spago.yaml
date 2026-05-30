@@ -1,0 +1,18 @@
+package:
+  name: abcjs
+  dependencies:
+    - aff
+    - aff-promise
+    - arrays
+    - effect
+    - nullable
+    - prelude
+  test:
+    main: Test.Main
+    dependencies:
+      - spec
+      - spec-node
+workspace:
+  packageSet:
+    registry: 77.4.0
+  extraPackages: {}

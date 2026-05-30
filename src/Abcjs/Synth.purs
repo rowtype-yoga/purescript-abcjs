@@ -5,6 +5,8 @@ module Abcjs.Synth
   , defaultControlOptions
   , supportsAudio
   , newSynthController
+  , PlayNote
+  , playEvent
   , load
   , setTune
   , play
@@ -18,8 +20,8 @@ module Abcjs.Synth
 import Prelude
 
 import Abcjs.Internal (withDefaults)
-import Abcjs.Types (BeatNumber, Display(..), Percent, Selector, TimingEvent, TotalBeats, TuneObject, UserAction)
-import Data.Time.Duration (Seconds)
+import Abcjs.Types (BeatNumber, Display(..), Instrument, Measures, MidiNote, Percent, Selector, TimingEvent, TotalBeats, TuneObject, UserAction, Velocity)
+import Data.Time.Duration (Milliseconds, Seconds)
 import Effect (Effect)
 import Effect.Aff (Aff)
 import Promise (Promise)
@@ -63,6 +65,24 @@ defaultControlOptions =
 foreign import supportsAudio :: Effect Boolean
 
 foreign import newSynthController :: Effect SynthController
+
+-- | A note to sound immediately via `playEvent` — e.g. on player input.
+-- | `duration` is in whole-note units (a quarter note in 4/4 is `Measures 0.25`).
+type PlayNote =
+  { pitch :: MidiNote
+  , duration :: Measures
+  , volume :: Velocity
+  , instrument :: Instrument
+  }
+
+-- | Sound a chord/note right now, scaling durations by `millisecondsPerMeasure`.
+-- | Needs an active audio context (e.g. after a `SynthController` has run, or
+-- | `supportsAudio` plus a user gesture). Resolves when playback is scheduled.
+playEvent :: Array PlayNote -> Milliseconds -> Aff Unit
+playEvent notes millisecondsPerMeasure =
+  toAffE (runEffectFn2 playEventImpl notes millisecondsPerMeasure)
+
+foreign import playEventImpl :: EffectFn2 (Array PlayNote) Milliseconds (Promise Unit)
 
 -- | Attach the controller to a control-panel element and a cursor control.
 -- | Wire up only the cursor callbacks you care about and only the panel buttons

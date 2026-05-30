@@ -4,6 +4,9 @@ export const supportsAudio = () => abcjs.synth.supportsAudio();
 
 export const newSynthController = () => new abcjs.synth.SynthController();
 
+export const playEventImpl = (notes, millisecondsPerMeasure) =>
+  abcjs.synth.playEvent(notes, [], millisecondsPerMeasure);
+
 export const loadImpl = (mkEffectFn1, mkEffectFn3, selector, cursor, options, controller) => {
   const cursorControl = {};
   if (cursor.onStart !== undefined) cursorControl.onStart = cursor.onStart;

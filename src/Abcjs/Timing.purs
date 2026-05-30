@@ -1,7 +1,6 @@
 module Abcjs.Timing
   ( TimingCallbacks
   , TimingOptions
-  , defaultTimingOptions
   , newTimingCallbacks
   , start
   , stop
@@ -12,56 +11,44 @@ module Abcjs.Timing
 
 import Prelude
 
-import Abcjs.Internal (withDefaults)
 import Abcjs.Types (TimingEvent, TuneObject)
 import Data.Nullable (Nullable)
 import Effect (Effect)
-import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, mkEffectFn1, mkEffectFn3, runEffectFn1, runEffectFn2)
+import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, EffectFn4, mkEffectFn1, mkEffectFn3, runEffectFn1, runEffectFn2, runEffectFn4)
 import Prim.Row (class Union)
 
 -- | A standalone animation timer over a rendered tune. Drives the cursor and
 -- | game logic off note timing, independent of whether audio is playing.
 foreign import data TimingCallbacks :: Type
 
--- | Timer options as a row, so a caller supplies only what they need.
+-- | Timer options as a row, so a caller supplies only what they need; anything
+-- | omitted falls back to abcjs (no `qpm` means the tune's written tempo).
 -- | `eventCallback` fires per note/rest/bar; abcjs passes `null` at the end of
 -- | the tune, hence `Nullable`. `beatCallback` receives
--- | (beatNumber, totalBeats, totalTime). `qpm` overrides the tempo.
+-- | (beatNumber, totalBeats, totalTime).
 type TimingOptions =
   ( qpm :: Number
   , eventCallback :: Nullable TimingEvent -> Effect Unit
   , beatCallback :: Number -> Number -> Number -> Effect Unit
   )
 
--- | `qpm: 0.0` is treated by abcjs as "use the tune's written tempo".
-defaultTimingOptions :: { | TimingOptions }
-defaultTimingOptions =
-  { qpm: 0.0
-  , eventCallback: \_ -> pure unit
-  , beatCallback: \_ _ _ -> pure unit
-  }
-
--- | The shape abcjs actually calls: uncurried. Built from `TimingOptions`.
-type TimingOptionsImpl =
-  { qpm :: Number
-  , eventCallback :: EffectFn1 (Nullable TimingEvent) Unit
-  , beatCallback :: EffectFn3 Number Number Number Unit
-  }
-
 newTimingCallbacks
   :: forall provided rest
    . Union provided rest TimingOptions
   => TuneObject -> { | provided } -> Effect TimingCallbacks
-newTimingCallbacks tune provided =
-  runEffectFn2 newTimingCallbacksImpl tune (toImpl (withDefaults defaultTimingOptions provided))
-  where
-  toImpl o =
-    { qpm: o.qpm
-    , eventCallback: mkEffectFn1 o.eventCallback
-    , beatCallback: mkEffectFn3 o.beatCallback
-    }
+newTimingCallbacks tune options =
+  runEffectFn4 newTimingCallbacksImpl mkEffectFn1 mkEffectFn3 tune options
 
-foreign import newTimingCallbacksImpl :: EffectFn2 TuneObject TimingOptionsImpl TimingCallbacks
+-- | The FFI gets the converters and the partial options, and converts each
+-- | callback only where supplied — omitted fields are left off the abcjs object.
+foreign import newTimingCallbacksImpl
+  :: forall provided
+   . EffectFn4
+       ((Nullable TimingEvent -> Effect Unit) -> EffectFn1 (Nullable TimingEvent) Unit)
+       ((Number -> Number -> Number -> Effect Unit) -> EffectFn3 Number Number Number Unit)
+       TuneObject
+       { | provided }
+       TimingCallbacks
 
 start :: TimingCallbacks -> Effect Unit
 start = runEffectFn1 startImpl

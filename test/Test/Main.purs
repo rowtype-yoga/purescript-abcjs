@@ -5,6 +5,7 @@ import Prelude
 import Abcjs.Boomwhacker (boomwhackerColor)
 import Abcjs.Internal (withDefaults)
 import Mic (frequencyToMidi)
+import Pitchy (Hz(..))
 import Abcjs.Render (defaultRenderParams, parseOnly)
 import Abcjs.Types (Abc(..), AddClasses(..), Color(..), LineCount(..), MidiNote(..), Pixels(..), Scale(..), resize, tuneLineCount)
 import Data.Array (head, length)
@@ -36,9 +37,9 @@ main = runSpecAndExitProcess [ consoleReporter ] do
       boomwhackerColor (MidiNote 71) `shouldEqual` Color "#cf3e96" -- B
   describe "Mic.frequencyToMidi" do
     it "rounds a frequency to the nearest MIDI note" do
-      frequencyToMidi 440.0 `shouldEqual` MidiNote 69 -- A4
-      frequencyToMidi 261.63 `shouldEqual` MidiNote 60 -- middle C
-      frequencyToMidi 880.0 `shouldEqual` MidiNote 81 -- A5
+      frequencyToMidi (Hz 440.0) `shouldEqual` MidiNote 69 -- A4
+      frequencyToMidi (Hz 261.63) `shouldEqual` MidiNote 60 -- middle C
+      frequencyToMidi (Hz 880.0) `shouldEqual` MidiNote 81 -- A5
   describe "Abcjs.Internal.withDefaults" do
     it "keeps default render params for unspecified fields, newtypes and all" do
       withDefaults defaultRenderParams { scale: Scale 2.0 }

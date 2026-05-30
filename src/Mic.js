@@ -1,30 +1,25 @@
-import { PitchDetector } from "pitchy";
+export const requestMicImpl = () =>
+  navigator.mediaDevices.getUserMedia({ audio: true });
 
-export const startMicImpl = (onPitch) => () =>
-  navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const source = ctx.createMediaStreamSource(stream);
-    const analyser = ctx.createAnalyser();
-    analyser.fftSize = 2048;
-    source.connect(analyser);
+export const newAudioContext = () =>
+  new (window.AudioContext || window.webkitAudioContext)();
 
-    const detector = PitchDetector.forFloat32Array(analyser.fftSize);
-    const input = new Float32Array(detector.inputLength);
-    let raf = 0;
+export const newAnalyserImpl = (ctx, stream, fftSize) => {
+  const source = ctx.createMediaStreamSource(stream);
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = fftSize;
+  source.connect(analyser);
+  return analyser;
+};
 
-    const loop = () => {
-      analyser.getFloatTimeDomainData(input);
-      const [frequency, clarity] = detector.findPitch(input, ctx.sampleRate);
-      if (clarity > 0.9 && frequency > 0) {
-        onPitch({ frequency, clarity })();
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
+export const sampleRate = (ctx) => ctx.sampleRate;
 
-    return () => {
-      cancelAnimationFrame(raf);
-      stream.getTracks().forEach((t) => t.stop());
-      ctx.close();
-    };
-  });
+export const newSamplesImpl = (length) => new Float32Array(length);
+
+export const getFloatTimeDomainDataImpl = (analyser, samples) =>
+  analyser.getFloatTimeDomainData(samples);
+
+export const stopMicImpl = (stream, ctx) => {
+  stream.getTracks().forEach((t) => t.stop());
+  ctx.close();
+};

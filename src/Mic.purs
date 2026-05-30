@@ -1,6 +1,5 @@
 module Mic
-  ( Detected
-  , startMic
+  ( startMic
   , frequencyToMidi
   , detectedNote
   ) where
@@ -8,34 +7,82 @@ module Mic
 import Prelude
 
 import Abcjs.Types (MidiNote(..))
+import Data.ArrayBuffer.Types (Float32Array)
 import Data.Int (round)
+import Data.Newtype (un)
 import Data.Number (log)
 import Effect (Effect)
 import Effect.Aff (Aff)
+import Effect.Class (liftEffect)
+import Effect.Ref as Ref
+import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, runEffectFn1, runEffectFn2, runEffectFn3)
+import Pitchy (Clarity(..), Hz(..), Pitch, SampleRate(..))
+import Pitchy as Pitchy
 import Promise (Promise)
 import Promise.Aff (toAffE)
+import Web.HTML (window)
+import Web.HTML.Window (requestAnimationFrame)
 
--- | A confidently-detected pitch from the microphone. `clarity` is 0–1; the
--- | callback only fires for clear pitches, so a sung/played note registers.
-type Detected =
-  { frequency :: Number
-  , clarity :: Number
-  }
-
--- | The nearest MIDI note to a frequency in Hz (A4 = 440 Hz = 69).
-frequencyToMidi :: Number -> MidiNote
-frequencyToMidi frequency = MidiNote (round (69.0 + 12.0 * log2 (frequency / 440.0)))
+-- | The nearest MIDI note to a frequency (A4 = 440 Hz = 69).
+frequencyToMidi :: Hz -> MidiNote
+frequencyToMidi frequency = MidiNote (round (69.0 + 12.0 * log2 (un Hz frequency / 440.0)))
   where
   log2 x = log x / log 2.0
 
-detectedNote :: Detected -> MidiNote
-detectedNote detected = frequencyToMidi detected.frequency
+detectedNote :: Pitch -> MidiNote
+detectedNote pitch = frequencyToMidi pitch.frequency
 
 -- | Ask for the microphone and start detecting pitch, calling back on each
--- | analysis frame that has a clear pitch. Returns an action that stops
--- | listening and releases the mic. Triggers the browser's mic prompt, so call
--- | it from a user gesture.
-startMic :: (Detected -> Effect Unit) -> Aff (Effect Unit)
-startMic onPitch = toAffE (startMicImpl onPitch)
+-- | animation frame that has a clear pitch (clarity above the threshold).
+-- | Returns an action that stops listening and releases the mic. Triggers the
+-- | browser's mic prompt, so call it from a user gesture.
+startMic :: (Pitch -> Effect Unit) -> Aff (Effect Unit)
+startMic onPitch = do
+  stream <- toAffE requestMicImpl
+  liftEffect (listen stream onPitch)
 
-foreign import startMicImpl :: (Detected -> Effect Unit) -> Effect (Promise (Effect Unit))
+listen :: MediaStream -> (Pitch -> Effect Unit) -> Effect (Effect Unit)
+listen stream onPitch = do
+  context <- newAudioContext
+  analyser <- runEffectFn3 newAnalyserImpl context stream fftSize
+  detector <- Pitchy.forFloat32Array fftSize
+  samples <- runEffectFn1 newSamplesImpl (Pitchy.inputLength detector)
+  running <- Ref.new true
+  win <- window
+  let
+    rate = SampleRate (sampleRate context)
+    loop = do
+      alive <- Ref.read running
+      when alive do
+        runEffectFn2 getFloatTimeDomainDataImpl analyser samples
+        pitch <- Pitchy.findPitch detector samples rate
+        when (un Clarity pitch.clarity > clarityFloor) (onPitch pitch)
+        void (requestAnimationFrame loop win)
+  void (requestAnimationFrame loop win)
+  pure do
+    Ref.write false running
+    runEffectFn2 stopMicImpl stream context
+
+fftSize :: Int
+fftSize = 2048
+
+clarityFloor :: Number
+clarityFloor = 0.9
+
+foreign import data MediaStream :: Type
+foreign import data AudioContext :: Type
+foreign import data AnalyserNode :: Type
+
+foreign import requestMicImpl :: Effect (Promise MediaStream)
+
+foreign import newAudioContext :: Effect AudioContext
+
+foreign import newAnalyserImpl :: EffectFn3 AudioContext MediaStream Int AnalyserNode
+
+foreign import sampleRate :: AudioContext -> Number
+
+foreign import newSamplesImpl :: EffectFn1 Int Float32Array
+
+foreign import getFloatTimeDomainDataImpl :: EffectFn2 AnalyserNode Float32Array Unit
+
+foreign import stopMicImpl :: EffectFn2 MediaStream AudioContext Unit

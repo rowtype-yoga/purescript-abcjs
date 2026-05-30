@@ -15,7 +15,8 @@ import Data.Time.Duration (Milliseconds(..))
 import Data.Tuple (fst, snd)
 import Data.Tuple.Nested (type (/\), (/\))
 import Effect (Effect)
-import Effect.Aff (launchAff_)
+import Data.Either (Either(..))
+import Effect.Aff (launchAff_, try)
 import Effect.Class (liftEffect)
 import Effect.Random (randomInt)
 import Effect.Timer (setTimeout)
@@ -76,8 +77,10 @@ mkGame =
         else do
           setListening (const true)
           launchAff_ do
-            stop <- startMic heardPitch
-            liftEffect (writeRef stopRef stop)
+            result <- try (startMic heardPitch)
+            liftEffect case result of
+              Right stop -> writeRef stopRef stop
+              Left _ -> setListening (const false) -- mic denied/unavailable
     pure (view score status listening guess toggleListen)
 
 samePitchClass :: Int -> Int -> Boolean

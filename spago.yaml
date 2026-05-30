@@ -5,6 +5,7 @@ package:
     - aff-promise
     - arrays
     - effect
+    - newtype
     - nullable
     - prelude
   test:

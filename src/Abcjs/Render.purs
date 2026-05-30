@@ -5,8 +5,9 @@ module Abcjs.Render
   , parseOnly
   ) where
 
+import Abcjs.Types (Abc, Selector, TuneObject)
 import Effect (Effect)
-import Abcjs.Types (TuneObject)
+import Effect.Uncurried (EffectFn3, runEffectFn3)
 
 -- | The subset of abcjs render options most relevant to a game.
 -- | `responsive: "resize"` makes the SVG scale to its container,
@@ -26,16 +27,16 @@ defaultRenderParams =
   , add_classes: true
   }
 
--- | Draw ABC notation into the element matched by a CSS selector (or id).
+-- | Draw ABC notation into the element matched by a selector.
 -- | Returns the rendered tunes to feed into the synth and timing APIs.
-renderAbc :: String -> String -> RenderParams -> Effect (Array TuneObject)
-renderAbc = renderAbcImpl
+renderAbc :: Selector -> Abc -> RenderParams -> Effect (Array TuneObject)
+renderAbc = runEffectFn3 renderAbcImpl
 
-foreign import renderAbcImpl :: String -> String -> RenderParams -> Effect (Array TuneObject)
+foreign import renderAbcImpl :: EffectFn3 Selector Abc RenderParams (Array TuneObject)
 
 -- | Parse ABC without drawing anything — no DOM required.
 -- | Useful for generating and inspecting phrases in game logic.
-parseOnly :: String -> Array TuneObject
+parseOnly :: Abc -> Array TuneObject
 parseOnly = parseOnlyImpl
 
-foreign import parseOnlyImpl :: String -> Array TuneObject
+foreign import parseOnlyImpl :: Abc -> Array TuneObject

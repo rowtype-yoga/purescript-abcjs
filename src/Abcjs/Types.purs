@@ -1,5 +1,7 @@
 module Abcjs.Types
-  ( TuneObject
+  ( Selector(..)
+  , Abc(..)
+  , TuneObject
   , tuneLineCount
   , TimingEvent
   , eventMilliseconds
@@ -9,6 +11,19 @@ module Abcjs.Types
   , eventWidth
   , eventHeight
   ) where
+
+import Data.Newtype (class Newtype)
+
+-- | A CSS selector (or element id) naming where to draw, distinct from the
+-- | music itself so the two can never be passed in the wrong order.
+newtype Selector = Selector String
+
+derive instance Newtype Selector _
+
+-- | ABC notation source text — the thing you generate for the game.
+newtype Abc = Abc String
+
+derive instance Newtype Abc _
 
 -- | A parsed/rendered tune, as returned by `renderAbc` or `parseOnly`.
 -- | Opaque: pass it back into the synth and timing APIs.

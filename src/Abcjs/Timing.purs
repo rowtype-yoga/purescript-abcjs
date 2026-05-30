@@ -14,7 +14,7 @@ import Prelude
 import Abcjs.Types (TimingEvent, TuneObject)
 import Data.Nullable (Nullable)
 import Effect (Effect)
-import Effect.Uncurried (EffectFn1, EffectFn3)
+import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, runEffectFn1, runEffectFn2)
 
 -- | A standalone animation timer over a rendered tune. Drives the cursor and
 -- | game logic off note timing, independent of whether audio is playing.
@@ -30,32 +30,32 @@ type TimingOptions =
   }
 
 newTimingCallbacks :: TuneObject -> TimingOptions -> Effect TimingCallbacks
-newTimingCallbacks = newTimingCallbacksImpl
+newTimingCallbacks = runEffectFn2 newTimingCallbacksImpl
 
-foreign import newTimingCallbacksImpl :: TuneObject -> TimingOptions -> Effect TimingCallbacks
+foreign import newTimingCallbacksImpl :: EffectFn2 TuneObject TimingOptions TimingCallbacks
 
 start :: TimingCallbacks -> Effect Unit
-start = startImpl
+start = runEffectFn1 startImpl
 
-foreign import startImpl :: TimingCallbacks -> Effect Unit
+foreign import startImpl :: EffectFn1 TimingCallbacks Unit
 
 stop :: TimingCallbacks -> Effect Unit
-stop = stopImpl
+stop = runEffectFn1 stopImpl
 
-foreign import stopImpl :: TimingCallbacks -> Effect Unit
+foreign import stopImpl :: EffectFn1 TimingCallbacks Unit
 
 pause :: TimingCallbacks -> Effect Unit
-pause = pauseImpl
+pause = runEffectFn1 pauseImpl
 
-foreign import pauseImpl :: TimingCallbacks -> Effect Unit
+foreign import pauseImpl :: EffectFn1 TimingCallbacks Unit
 
 reset :: TimingCallbacks -> Effect Unit
-reset = resetImpl
+reset = runEffectFn1 resetImpl
 
-foreign import resetImpl :: TimingCallbacks -> Effect Unit
+foreign import resetImpl :: EffectFn1 TimingCallbacks Unit
 
 -- | Jump the cursor to a fraction of the tune (0.0 to 1.0).
 setProgress :: Number -> TimingCallbacks -> Effect Unit
-setProgress = setProgressImpl
+setProgress = runEffectFn2 setProgressImpl
 
-foreign import setProgressImpl :: Number -> TimingCallbacks -> Effect Unit
+foreign import setProgressImpl :: EffectFn2 Number TimingCallbacks Unit

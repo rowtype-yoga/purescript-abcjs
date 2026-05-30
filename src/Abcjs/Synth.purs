@@ -17,11 +17,11 @@ module Abcjs.Synth
 
 import Prelude
 
-import Abcjs.Types (TimingEvent, TuneObject)
+import Abcjs.Types (Selector, TimingEvent, TuneObject)
 import Control.Promise (Promise, toAffE)
 import Effect (Effect)
 import Effect.Aff (Aff)
-import Effect.Uncurried (EffectFn1, EffectFn3)
+import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, EffectFn4, runEffectFn1, runEffectFn2, runEffectFn3, runEffectFn4)
 
 -- | The high-level player: a transport plus an optional on-page control panel.
 foreign import data SynthController :: Type
@@ -60,47 +60,47 @@ foreign import supportsAudio :: Effect Boolean
 foreign import newSynthController :: Effect SynthController
 
 -- | Attach the controller to a control-panel element and a cursor control.
-load :: String -> CursorControl -> ControlOptions -> SynthController -> Effect Unit
-load = loadImpl
+load :: Selector -> CursorControl -> ControlOptions -> SynthController -> Effect Unit
+load = runEffectFn4 loadImpl
 
-foreign import loadImpl :: String -> CursorControl -> ControlOptions -> SynthController -> Effect Unit
+foreign import loadImpl :: EffectFn4 Selector CursorControl ControlOptions SynthController Unit
 
 -- | Prime a tune for playback. The `Boolean` says whether this was triggered
 -- | by a user gesture, which lets the browser unlock the audio context.
 setTune :: TuneObject -> Boolean -> SynthController -> Aff Unit
-setTune tune userAction controller = toAffE (setTuneImpl tune userAction controller)
+setTune tune userAction controller = toAffE (runEffectFn3 setTuneImpl tune userAction controller)
 
-foreign import setTuneImpl :: TuneObject -> Boolean -> SynthController -> Effect (Promise Unit)
+foreign import setTuneImpl :: EffectFn3 TuneObject Boolean SynthController (Promise Unit)
 
 -- | Toggle play/pause.
 play :: SynthController -> Effect Unit
-play = playImpl
+play = runEffectFn1 playImpl
 
-foreign import playImpl :: SynthController -> Effect Unit
+foreign import playImpl :: EffectFn1 SynthController Unit
 
 pause :: SynthController -> Effect Unit
-pause = pauseImpl
+pause = runEffectFn1 pauseImpl
 
-foreign import pauseImpl :: SynthController -> Effect Unit
+foreign import pauseImpl :: EffectFn1 SynthController Unit
 
 restart :: SynthController -> Effect Unit
-restart = restartImpl
+restart = runEffectFn1 restartImpl
 
-foreign import restartImpl :: SynthController -> Effect Unit
+foreign import restartImpl :: EffectFn1 SynthController Unit
 
 -- | Jump to a position given in seconds.
 seekSeconds :: Number -> SynthController -> Effect Unit
-seekSeconds = seekSecondsImpl
+seekSeconds = runEffectFn2 seekSecondsImpl
 
-foreign import seekSecondsImpl :: Number -> SynthController -> Effect Unit
+foreign import seekSecondsImpl :: EffectFn2 Number SynthController Unit
 
 -- | Set tempo as a percentage of the written tempo (100.0 = as written).
 setWarp :: Number -> SynthController -> Effect Unit
-setWarp = setWarpImpl
+setWarp = runEffectFn2 setWarpImpl
 
-foreign import setWarpImpl :: Number -> SynthController -> Effect Unit
+foreign import setWarpImpl :: EffectFn2 Number SynthController Unit
 
 toggleLoop :: SynthController -> Effect Unit
-toggleLoop = toggleLoopImpl
+toggleLoop = runEffectFn1 toggleLoopImpl
 
-foreign import toggleLoopImpl :: SynthController -> Effect Unit
+foreign import toggleLoopImpl :: EffectFn1 SynthController Unit

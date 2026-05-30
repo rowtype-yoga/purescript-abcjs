@@ -2,6 +2,7 @@ module Test.Main where
 
 import Prelude
 
+import Abcjs.Internal (withDefaults)
 import Abcjs.Render (parseOnly)
 import Abcjs.Types (Abc(..), tuneLineCount)
 import Data.Array (head, length)
@@ -25,6 +26,10 @@ main = runSpecAndExitProcess [ consoleReporter ] do
       case head (parseOnly (Abc "")) of
         Just tune -> tuneLineCount tune `shouldEqual` 0
         Nothing -> fail "expected a tune object even for empty input"
+  describe "Abcjs.Internal.withDefaults" do
+    it "keeps defaults for unspecified fields and takes provided ones" do
+      withDefaults { scale: 1.0, responsive: "resize" } { scale: 2.0 }
+        `shouldEqual` { scale: 2.0, responsive: "resize" }
 
 validTune :: Abc
 validTune = Abc (twoMeasures "C D E F" "G A B c")

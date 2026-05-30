@@ -9,6 +9,7 @@
             "aff-promise",
             "arrays",
             "effect",
+            "functions",
             "newtype",
             "nullable",
             "prelude"

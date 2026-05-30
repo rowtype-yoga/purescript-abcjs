@@ -1,6 +1,7 @@
 module Abcjs.Synth
   ( SynthController
   , CursorControl
+  , defaultCursorControl
   , ControlOptions
   , defaultControlOptions
   , supportsAudio
@@ -17,23 +18,34 @@ module Abcjs.Synth
 
 import Prelude
 
+import Abcjs.Internal (withDefaults)
 import Abcjs.Types (Selector, TimingEvent, TuneObject)
 import Control.Promise (Promise, toAffE)
 import Effect (Effect)
 import Effect.Aff (Aff)
 import Effect.Uncurried (EffectFn1, EffectFn2, EffectFn3, EffectFn4, mkEffectFn1, mkEffectFn3, runEffectFn1, runEffectFn2, runEffectFn3, runEffectFn4)
+import Prim.Row (class Union)
 
 -- | The high-level player: a transport plus an optional on-page control panel.
 foreign import data SynthController :: Type
 
--- | The callbacks abcjs fires while a tune plays — this is the hook that
--- | drives the follow-along cursor and any per-note/per-beat game logic.
--- | `onBeat` receives (beatNumber, totalBeats, totalTime).
+-- | The callbacks abcjs fires while a tune plays — this is the hook that drives
+-- | the follow-along cursor and any per-note/per-beat game logic, as a row so a
+-- | caller wires up only the ones they need. `onBeat` receives
+-- | (beatNumber, totalBeats, totalTime).
 type CursorControl =
-  { onStart :: Effect Unit
+  ( onStart :: Effect Unit
   , onEvent :: TimingEvent -> Effect Unit
   , onBeat :: Number -> Number -> Number -> Effect Unit
   , onFinished :: Effect Unit
+  )
+
+defaultCursorControl :: { | CursorControl }
+defaultCursorControl =
+  { onStart: pure unit
+  , onEvent: \_ -> pure unit
+  , onBeat: \_ _ _ -> pure unit
+  , onFinished: pure unit
   }
 
 -- | The shape abcjs actually calls: uncurried, so its plain JS invocations
@@ -47,14 +59,14 @@ type CursorControlImpl =
 
 -- | Which buttons the rendered control panel shows.
 type ControlOptions =
-  { displayPlay :: Boolean
+  ( displayPlay :: Boolean
   , displayProgress :: Boolean
   , displayLoop :: Boolean
   , displayRestart :: Boolean
   , displayWarp :: Boolean
-  }
+  )
 
-defaultControlOptions :: ControlOptions
+defaultControlOptions :: { | ControlOptions }
 defaultControlOptions =
   { displayPlay: true
   , displayProgress: true
@@ -69,18 +81,25 @@ foreign import supportsAudio :: Effect Boolean
 foreign import newSynthController :: Effect SynthController
 
 -- | Attach the controller to a control-panel element and a cursor control.
-load :: Selector -> CursorControl -> ControlOptions -> SynthController -> Effect Unit
-load selector cursor options controller =
-  runEffectFn4 loadImpl selector (uncurried cursor) options controller
+-- | Pass only the cursor callbacks and panel buttons you want; the rest default.
+load
+  :: forall providedCursor restCursor providedOpts restOpts
+   . Union providedCursor restCursor CursorControl
+  => Union providedOpts restOpts ControlOptions
+  => Selector -> { | providedCursor } -> { | providedOpts } -> SynthController -> Effect Unit
+load selector providedCursor providedOpts controller =
+  runEffectFn4 loadImpl selector cursor options controller
   where
-  uncurried cc =
+  cursor = toImpl (withDefaults defaultCursorControl providedCursor)
+  options = withDefaults defaultControlOptions providedOpts
+  toImpl cc =
     { onStart: cc.onStart
     , onEvent: mkEffectFn1 cc.onEvent
     , onBeat: mkEffectFn3 cc.onBeat
     , onFinished: cc.onFinished
     }
 
-foreign import loadImpl :: EffectFn4 Selector CursorControlImpl ControlOptions SynthController Unit
+foreign import loadImpl :: EffectFn4 Selector CursorControlImpl { | ControlOptions } SynthController Unit
 
 -- | Prime a tune for playback. The `Boolean` says whether this was triggered
 -- | by a user gesture, which lets the browser unlock the audio context.

@@ -7,19 +7,18 @@ module Abcjs.Render
   , parseOnly
   ) where
 
-import Abcjs.Types (AbcElem, Abc, AddClasses(..), Analysis, Classes, DragContext, Pixels(..), Responsive, Scale(..), Selector, TuneNumber, TuneObject, resize)
+import Abcjs.Types (AbcElem, Abc, AddClasses(..), Analysis, Classes, DragContext, Pixels(..), Responsive, Scale(..), Selector, TuneNumber, TuneObject)
 import Data.Unit (Unit)
 import Effect (Effect)
 import Effect.Uncurried (EffectFn5, EffectFn6, mkEffectFn6, runEffectFn5)
 import Prim.Row (class Union)
 import Web.UIEvent.MouseEvent (MouseEvent)
 
--- | The abcjs render options with sensible defaults. `responsive: resize` makes
--- | the SVG scale to its container; `add_classes` tags elements for styling.
+-- | The abcjs render options that have defaults. `add_classes` tags elements
+-- | for styling/targeting.
 type RenderData =
   ( scale :: Scale
   , staffwidth :: Pixels
-  , responsive :: Responsive
   , add_classes :: AddClasses
   )
 
@@ -28,15 +27,20 @@ type RenderData =
 type ClickListener =
   AbcElem -> TuneNumber -> Classes -> Analysis -> DragContext -> MouseEvent -> Effect Unit
 
--- | Everything `renderAbc` accepts: the defaulted data plus an optional
--- | `clickListener` (absent = non-interactive, which abcjs handles natively).
-type RenderParams = ( clickListener :: ClickListener | RenderData )
+-- | Everything `renderAbc` accepts: the defaulted data, plus two opt-in extras —
+-- | `responsive: resize` scales the SVG to its container (absent = native, fixed
+-- | size); a `clickListener` makes notes clickable (absent = non-interactive).
+-- | abcjs handles both absences natively.
+type RenderParams =
+  ( responsive :: Responsive
+  , clickListener :: ClickListener
+  | RenderData
+  )
 
 defaultRenderParams :: { | RenderData }
 defaultRenderParams =
   { scale: Scale 1.0
   , staffwidth: Pixels 740.0
-  , responsive: resize
   , add_classes: AddClasses true
   }
 

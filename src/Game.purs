@@ -6,7 +6,7 @@ import Abcjs.Boomwhacker (boomwhackerColor)
 import Abcjs.Highlight (fadeFill)
 import Abcjs.Render (renderAbc)
 import Abcjs.Synth (PlayNote, playEvent)
-import Abcjs.Types (Abc(..), Color(..), Instrument(..), Measures(..), MidiNote(..), Selector(..), Velocity(..))
+import Abcjs.Types (Abc(..), Color(..), Instrument(..), Measures(..), MidiNote(..), Pixels(..), Selector(..), Velocity(..))
 import Data.Array (find, (!!))
 import Data.Foldable (for_)
 import Data.Maybe (Maybe, fromMaybe)
@@ -46,7 +46,7 @@ mkGame =
     lockRef <- useRef false
     stopRef <- useRef (pure unit :: Effect Unit)
     useEffect target do
-      _ <- renderAbc (Selector staffId) (Abc (toAbc target)) {}
+      _ <- renderAbc (Selector staffId) (Abc (toAbc target)) { staffwidth: Pixels 180.0 }
       writeRef targetRef target
       writeRef lockRef false
       pure (pure unit)
@@ -93,7 +93,10 @@ view score status listening guess toggleListen =
     , children:
         [ R.h1_ [ R.text "Boomwhacker Sight-Reading" ]
         , R.p_ [ R.text ("Click the colour — or sing/play the note.  Score: " <> show score) ]
-        , R.div { id: staffId, style: R.css { minHeight: "120px" } }
+        , R.div
+            { id: staffId
+            , style: R.css { minHeight: "120px", display: "flex", justifyContent: "center", alignItems: "center" }
+            }
         , R.div
             { style: R.css { display: "flex", gap: "10px", justifyContent: "center", marginTop: "1rem" }
             , children: map (button guess) naturals

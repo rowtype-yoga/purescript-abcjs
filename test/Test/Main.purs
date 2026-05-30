@@ -7,7 +7,7 @@ import Abcjs.Internal (withDefaults)
 import Mic (frequencyToMidi)
 import Pitchy (Hz(..))
 import Abcjs.Render (defaultRenderParams, parseOnly)
-import Abcjs.Types (Abc(..), AddClasses(..), Color(..), LineCount(..), MidiNote(..), Pixels(..), Scale(..), resize, tuneLineCount)
+import Abcjs.Types (Abc(..), AddClasses(..), Color(..), LineCount(..), MidiNote(..), Pixels(..), Scale(..), tuneLineCount)
 import Data.Array (head, length)
 import Data.Maybe (Maybe(..))
 import Effect (Effect)
@@ -46,7 +46,6 @@ main = runSpecAndExitProcess [ consoleReporter ] do
         `shouldEqual`
           { scale: Scale 2.0
           , staffwidth: Pixels 740.0
-          , responsive: resize
           , add_classes: AddClasses true
           }
 

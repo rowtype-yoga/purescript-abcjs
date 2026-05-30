@@ -10,9 +10,18 @@ package:
     - js-promise-aff
     - newtype
     - nullable
+    - integers
+    - js-timers
+    - maybe
     - prelude
+    - random
+    - react-basic
+    - react-basic-dom
+    - react-basic-hooks
+    - refs
     - tuples
     - web-dom
+    - web-html
     - web-uievents
   test:
     main: Test.Main

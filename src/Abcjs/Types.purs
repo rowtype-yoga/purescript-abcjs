@@ -52,7 +52,9 @@ import Web.DOM (Element)
 -- A leaf newtype per primitive so nothing in the API is a bare Number/Boolean/
 -- String. They erase at runtime, so the FFI still hands abcjs raw values.
 
--- | A CSS selector (or element id) naming where to draw.
+-- | The id of the element to draw into — abcjs resolves it with
+-- | `getElementById`, so give the bare id ("staff"), not a CSS selector
+-- | ("#staff").
 newtype Selector = Selector String
 
 derive instance Newtype Selector _

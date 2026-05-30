@@ -2,29 +2,19 @@ package:
   name: abcjs
   dependencies:
     - aff
-    - arraybuffer-types
     - arrays
     - datetime
     - effect
+    - foldable-traversable
     - functions
     - js-promise
     - js-promise-aff
+    - maybe
     - newtype
     - nullable
-    - integers
-    - js-timers
-    - maybe
-    - numbers
-    - pitchy
     - prelude
-    - random
-    - react-basic
-    - react-basic-dom
-    - react-basic-hooks
-    - refs
     - tuples
     - web-dom
-    - web-html
     - web-uievents
   test:
     main: Test.Main
@@ -34,6 +24,4 @@ package:
 workspace:
   packageSet:
     registry: 77.4.0
-  extraPackages:
-    pitchy:
-      path: ../../code/purescript-pitchy
+  extraPackages: {}

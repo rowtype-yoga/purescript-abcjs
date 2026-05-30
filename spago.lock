@@ -15,6 +15,7 @@
             "newtype",
             "nullable",
             "prelude",
+            "web-dom",
             "web-uievents"
           ]
         },

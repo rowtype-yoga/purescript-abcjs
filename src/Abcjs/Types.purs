@@ -17,6 +17,7 @@ module Abcjs.Types
   , TuneNumber(..)
   , Classes(..)
   , FileName(..)
+  , Color(..)
   , MeasureStart(..)
   , Display(..)
   , AddClasses(..)
@@ -32,6 +33,7 @@ module Abcjs.Types
   , eventTop
   , eventWidth
   , eventHeight
+  , eventElements
   , MidiPitch
   , eventMidiPitches
   , AbcElem
@@ -45,6 +47,7 @@ import Prelude
 
 import Data.Newtype (class Newtype)
 import Data.Time.Duration (Milliseconds)
+import Web.DOM (Element)
 
 -- A leaf newtype per primitive so nothing in the API is a bare Number/Boolean/
 -- String. They erase at runtime, so the FFI still hands abcjs raw values.
@@ -186,6 +189,13 @@ derive instance Newtype FileName _
 derive newtype instance Eq FileName
 derive newtype instance Show FileName
 
+-- | A CSS colour string (e.g. "#1db954", "red") for recolouring notes.
+newtype Color = Color String
+
+derive instance Newtype Color _
+derive newtype instance Eq Color
+derive newtype instance Show Color
+
 -- | Whether a timing event begins a new measure.
 newtype MeasureStart = MeasureStart Boolean
 
@@ -254,6 +264,11 @@ foreign import eventTop :: TimingEvent -> Pixels
 foreign import eventWidth :: TimingEvent -> Pixels
 
 foreign import eventHeight :: TimingEvent -> Pixels
+
+-- | The SVG nodes drawn for this event's note(s): one inner array per note,
+-- | each holding the notehead/stem/etc. elements. Recolour these (set their
+-- | `fill`) to highlight a note — see `Abcjs.Highlight`.
+foreign import eventElements :: TimingEvent -> Array (Array Element)
 
 -- | The sounding notes at this event — the hook for scoring "did the player
 -- | play the right note?". Empty for rests and bar events. `start`/`duration`

@@ -12,6 +12,8 @@ export const eventWidth = (ev) => ev.width;
 
 export const eventHeight = (ev) => ev.height;
 
+export const eventElements = (ev) => ev.elements;
+
 export const eventMidiPitches = (ev) => ev.midiPitches;
 
 export const abcElemStartChar = (el) => el.startChar;

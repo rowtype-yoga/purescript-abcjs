@@ -46,7 +46,7 @@ mkGame =
     lockRef <- useRef false
     stopRef <- useRef (pure unit :: Effect Unit)
     useEffect target do
-      _ <- renderAbc (Selector staffId) (Abc (toAbc target)) { staffwidth: Pixels 180.0, scale: Scale 2.2 }
+      _ <- renderAbc (Selector staffId) (Abc (toAbc target)) { staffwidth: Pixels 180.0, scale: Scale 3.3 }
       writeRef targetRef target
       writeRef lockRef false
       pure (pure unit)
@@ -89,7 +89,7 @@ samePitchClass a b = mod a 12 == mod b 12
 view :: Int -> Status -> Boolean -> (Int -> Effect Unit) -> Effect Unit -> JSX
 view score status listening guess toggleListen =
   R.div
-    { style: R.css { fontFamily: "system-ui, sans-serif", textAlign: "center", padding: "2rem" }
+    { style: R.css { fontFamily: "system-ui, sans-serif", textAlign: "center", padding: "2rem", zoom: "2" }
     , children:
         [ R.h1_ [ R.text "Boomwhacker Sight-Reading" ]
         , R.p_ [ R.text ("Click the colour — or sing/play the note.  Score: " <> show score) ]

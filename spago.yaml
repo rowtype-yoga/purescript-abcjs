@@ -13,6 +13,7 @@ package:
     - integers
     - js-timers
     - maybe
+    - numbers
     - prelude
     - random
     - react-basic

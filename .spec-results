@@ -2,14 +2,14 @@
   [
     "Abcjs.Boomwhacker.boomwhackerColor maps each pitch class to its colour, octave-independent",
     {
-      "timestamp": "1780156311609.0",
+      "timestamp": "1780158314656.0",
       "success": true
     }
   ],
   [
     "Abcjs.Internal.withDefaults keeps default render params for unspecified fields, newtypes and all",
     {
-      "timestamp": "1780156311609.0",
+      "timestamp": "1780158314656.0",
       "success": true
     }
   ],
@@ -23,14 +23,14 @@
   [
     "Abcjs.Render.parseOnly always yields exactly one tune object",
     {
-      "timestamp": "1780156311609.0",
+      "timestamp": "1780158314656.0",
       "success": true
     }
   ],
   [
     "Abcjs.Render.parseOnly parses a game-generated phrase to at least one line of music",
     {
-      "timestamp": "1780156311609.0",
+      "timestamp": "1780158314656.0",
       "success": true
     }
   ],
@@ -44,7 +44,7 @@
   [
     "Abcjs.Render.parseOnly parses empty input to a tune with no music",
     {
-      "timestamp": "1780156311609.0",
+      "timestamp": "1780158314656.0",
       "success": true
     }
   ],
@@ -59,6 +59,13 @@
     "Abcjs.Render.parseOnly yields a tune for a phrase a game would generate",
     {
       "timestamp": "1780150801626.0",
+      "success": true
+    }
+  ],
+  [
+    "Mic.frequencyToMidi rounds a frequency to the nearest MIDI note",
+    {
+      "timestamp": "1780158314656.0",
       "success": true
     }
   ]

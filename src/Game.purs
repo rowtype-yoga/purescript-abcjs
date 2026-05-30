@@ -16,12 +16,14 @@ import Data.Tuple (fst, snd)
 import Data.Tuple.Nested (type (/\), (/\))
 import Effect (Effect)
 import Effect.Aff (launchAff_)
+import Effect.Class (liftEffect)
 import Effect.Random (randomInt)
 import Effect.Timer (setTimeout)
+import Mic (detectedNote, startMic)
 import React.Basic (JSX)
 import React.Basic.DOM as R
 import React.Basic.DOM.Events (capture_)
-import React.Basic.Hooks (Component, component, useEffect, useState)
+import React.Basic.Hooks (Component, component, readRef, useEffect, useRef, useState, writeRef)
 import React.Basic.Hooks as React
 import Web.DOM.ParentNode (QuerySelector(..), querySelector)
 import Web.HTML (window)
@@ -38,37 +40,75 @@ mkGame =
     target /\ setTarget <- useState 60
     score /\ setScore <- useState 0
     status /\ setStatus <- useState Idle
+    listening /\ setListening <- useState false
+    targetRef <- useRef target
+    lockRef <- useRef false
+    stopRef <- useRef (pure unit :: Effect Unit)
     useEffect target do
       _ <- renderAbc (Selector staffId) (Abc (toAbc target)) {}
+      writeRef targetRef target
+      writeRef lockRef false
       pure (pure unit)
     let
-      guess midi = do
-        launchAff_ (playEvent [ playNote midi ] (Milliseconds 1000.0))
-        if midi == target then do
+      registerHit midi = do
+        locked <- readRef lockRef
+        unless locked do
+          writeRef lockRef true
           setScore (_ + 1)
           setStatus (const Hit)
-          colorStaffNote target
+          colorStaffNote midi
           void $ setTimeout 1200 do
             next <- randomTarget
             setTarget (const next)
             setStatus (const Idle)
-        else
-          setStatus (const Miss)
-    pure (view score status guess)
+      guess midi = do
+        launchAff_ (playEvent [ playNote midi ] (Milliseconds 1000.0))
+        if midi == target then registerHit midi
+        else setStatus (const Miss)
+      heardPitch detected = do
+        current <- readRef targetRef
+        when (samePitchClass (un MidiNote (detectedNote detected)) current) (registerHit current)
+      toggleListen =
+        if listening then do
+          join (readRef stopRef)
+          writeRef stopRef (pure unit)
+          setListening (const false)
+        else do
+          setListening (const true)
+          launchAff_ do
+            stop <- startMic heardPitch
+            liftEffect (writeRef stopRef stop)
+    pure (view score status listening guess toggleListen)
 
-view :: Int -> Status -> (Int -> Effect Unit) -> JSX
-view score status guess =
+samePitchClass :: Int -> Int -> Boolean
+samePitchClass a b = mod a 12 == mod b 12
+
+view :: Int -> Status -> Boolean -> (Int -> Effect Unit) -> Effect Unit -> JSX
+view score status listening guess toggleListen =
   R.div
     { style: R.css { fontFamily: "system-ui, sans-serif", textAlign: "center", padding: "2rem" }
     , children:
         [ R.h1_ [ R.text "Boomwhacker Sight-Reading" ]
-        , R.p_ [ R.text ("Click the colour that matches the note.  Score: " <> show score) ]
+        , R.p_ [ R.text ("Click the colour — or sing/play the note.  Score: " <> show score) ]
         , R.div { id: staffId, style: R.css { minHeight: "120px" } }
         , R.div
             { style: R.css { display: "flex", gap: "10px", justifyContent: "center", marginTop: "1rem" }
             , children: map (button guess) naturals
             }
         , R.p { style: R.css { height: "28px", fontSize: "22px" }, children: [ R.text (mark status) ] }
+        , R.button
+            { onClick: capture_ toggleListen
+            , style: R.css
+                { padding: "10px 18px"
+                , fontSize: "16px"
+                , borderRadius: "8px"
+                , border: "1px solid #ccc"
+                , cursor: "pointer"
+                , background: if listening then "#e22" else "#eee"
+                , color: if listening then "white" else "black"
+                }
+            , children: [ R.text (if listening then "🛑 Stop listening" else "🎤 Listen") ]
+            }
         ]
     }
   where

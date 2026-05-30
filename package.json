@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "abcjs": "^6.6.3",
+    "pitchy": "^4.1.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
   }

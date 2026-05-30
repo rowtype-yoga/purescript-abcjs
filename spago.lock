@@ -17,6 +17,7 @@
             "maybe",
             "newtype",
             "nullable",
+            "numbers",
             "prelude",
             "random",
             "react-basic",

@@ -18,6 +18,8 @@ import Effect (Effect)
 import Data.Either (Either(..))
 import Effect.Aff (launchAff_, try)
 import Effect.Class (liftEffect)
+import Effect.Console (log)
+import Effect.Exception (message)
 import Effect.Random (randomInt)
 import Effect.Timer (TimeoutId, clearTimeout, setTimeout)
 import Mic (detectedNote, startMic)
@@ -94,7 +96,9 @@ mkGame =
             result <- try (startMic heardPitch)
             liftEffect case result of
               Right stop -> writeRef stopRef stop
-              Left _ -> setListening (const false) -- mic denied/unavailable
+              Left err -> do
+                log ("[game] mic failed: " <> message err)
+                setListening (const false)
     pure (view score status listening heard guess toggleListen)
 
 samePitchClass :: Int -> Int -> Boolean

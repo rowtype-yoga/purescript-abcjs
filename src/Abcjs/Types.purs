@@ -14,6 +14,8 @@ module Abcjs.Types
   , Velocity(..)
   , Instrument(..)
   , CharOffset(..)
+  , TuneNumber(..)
+  , Classes(..)
   , MeasureStart(..)
   , Display(..)
   , AddClasses(..)
@@ -31,6 +33,11 @@ module Abcjs.Types
   , eventHeight
   , MidiPitch
   , eventMidiPitches
+  , AbcElem
+  , abcElemStartChar
+  , abcElemEndChar
+  , Analysis
+  , DragContext
   ) where
 
 import Prelude
@@ -156,6 +163,21 @@ derive newtype instance Eq CharOffset
 derive newtype instance Ord CharOffset
 derive newtype instance Show CharOffset
 
+-- | Which tune in the source a click landed on (0-based).
+newtype TuneNumber = TuneNumber Int
+
+derive instance Newtype TuneNumber _
+derive newtype instance Eq TuneNumber
+derive newtype instance Ord TuneNumber
+derive newtype instance Show TuneNumber
+
+-- | The space-joined CSS classes on a clicked element.
+newtype Classes = Classes String
+
+derive instance Newtype Classes _
+derive newtype instance Eq Classes
+derive newtype instance Show Classes
+
 -- | Whether a timing event begins a new measure.
 newtype MeasureStart = MeasureStart Boolean
 
@@ -239,3 +261,19 @@ type MidiPitch =
   }
 
 foreign import eventMidiPitches :: TimingEvent -> Array MidiPitch
+
+-- | A clicked notation element (note, rest, bar, …) handed to a `ClickListener`.
+-- | `startChar`/`endChar` index back into the ABC source — enough to tell which
+-- | note was clicked.
+foreign import data AbcElem :: Type
+
+foreign import abcElemStartChar :: AbcElem -> CharOffset
+
+foreign import abcElemEndChar :: AbcElem -> CharOffset
+
+-- | abcjs's harmonic analysis of a clicked element. Opaque here.
+foreign import data Analysis :: Type
+
+-- | The drag context for a clicked element (step/max/index/setSelection).
+-- | Opaque here.
+foreign import data DragContext :: Type
